@@ -1,0 +1,200 @@
+@startuml
+skinparam linetype ortho
+skinparam class {
+  BackgroundColor White
+  BorderColor Black
+}
+
+entity clients {
+  * client_id : serial
+  --
+  full_name
+  birth_date
+  email
+  notes
+  created_at
+}
+
+entity client_phones {
+  * phone_id : serial
+  --
+  client_id
+  phone
+  is_primary
+}
+
+entity masters {
+  * master_id : serial
+  --
+  full_name
+  phone
+  is_active
+  hired_at
+}
+
+entity specializations {
+  * specialization_id : serial
+  --
+  name
+}
+
+entity master_specializations {
+  * master_id
+  * specialization_id
+}
+
+entity services {
+  * service_id : serial
+  --
+  name
+  base_price
+  duration_minutes
+  is_active
+}
+
+entity materials {
+  * material_id : serial
+  --
+  name
+  unit
+  quantity_in_stock
+  min_stock
+}
+
+entity service_materials {
+  * service_id
+  * material_id
+  --
+  quantity
+}
+
+entity suppliers {
+  * supplier_id : serial
+  --
+  name
+  contact_phone
+  contact_email
+}
+
+entity material_supplies {
+  * supply_id : serial
+  --
+  supplier_id
+  material_id
+  quantity
+  price_per_unit
+  supplied_at
+}
+
+entity appointments {
+  * appointment_id : serial
+  --
+  client_id
+  master_id
+  start_at
+  end_at
+  status
+  reminder_sent
+}
+
+entity appointment_services {
+  * appointment_service_id : serial
+  --
+  appointment_id
+  service_id
+  price
+}
+
+entity shifts {
+  * shift_id : serial
+  --
+  master_id
+  start_at
+  end_at
+}
+
+entity payments {
+  * payment_id : serial
+  --
+  appointment_id
+  client_id
+  amount
+  method
+  paid_at
+}
+
+entity certificates {
+  * certificate_id : serial
+  --
+  code
+  initial_amount
+  remaining_amount
+  client_id
+}
+
+entity subscriptions {
+  * subscription_id : serial
+  --
+  client_id
+  name
+  total_visits
+  used_visits
+  start_date
+  end_date
+}
+
+entity reviews {
+  * review_id : serial
+  --
+  appointment_id
+  client_id
+  master_id
+  rating
+  comment
+}
+
+entity client_devices {
+  * device_id : serial
+  --
+  client_id
+  device_token
+  platform
+}
+
+entity notification_log {
+  * notification_id : serial
+  --
+  client_id
+  appointment_id
+  status
+  sent_at
+}
+
+clients ||--o{ client_phones
+clients ||--o{ appointments
+clients ||--o{ payments
+clients ||--o{ certificates
+clients ||--o{ subscriptions
+clients ||--o{ reviews
+clients ||--o{ client_devices
+
+masters ||--o{ master_specializations
+specializations ||--o{ master_specializations
+masters ||--o{ appointments
+masters ||--o{ shifts
+masters ||--o{ reviews
+
+services ||--o{ appointment_services
+services ||--o{ service_materials
+materials ||--o{ service_materials
+materials ||--o{ material_supplies
+suppliers ||--o{ material_supplies
+
+appointments ||--o{ appointment_services
+appointments ||--o{ payments
+appointments ||--o{ reviews
+appointments ||--o{ notification_log
+
+client_devices ||--o{ notification_log
+
+@enduml
